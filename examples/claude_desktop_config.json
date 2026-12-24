@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mcp-gate": {
+      "command": "npx",
+      "args": ["mcp-gate", "stdio", "--host", "127.0.0.1", "--port", "8787"],
+      "env": {
+        "MCP_GATE_API_KEY": "mg_your_scoped_api_key_here"
+      }
+    }
+  }
+}

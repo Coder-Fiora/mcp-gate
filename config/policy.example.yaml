@@ -1,0 +1,89 @@
+version: 1
+defaults:
+  action: deny
+  approvalTimeoutSec: 120
+  rateLimit:
+    requestsPerMinute: 60
+  redact:
+    enabled: true
+    extraPatterns: []
+
+upstreams:
+  - id: demo
+    transport: stdio
+    command: node
+    args: ["--import", "tsx", "examples/mock-upstream/server.ts"]
+    env:
+      DEMO_DB_TOKEN: "${secret:DEMO_DB_TOKEN}"
+    enabled: true
+    timeoutMs: 30000
+    circuitBreaker:
+      failureThreshold: 5
+      cooldownSec: 30
+
+  - id: fastcua
+    transport: stdio
+    command: fastcua
+    args: ["mcp"]
+    enabled: false
+    timeoutMs: 60000
+    circuitBreaker:
+      failureThreshold: 3
+      cooldownSec: 30
+
+roles:
+  analyst:
+    description: "Read-only analyst role"
+    rateLimit:
+      requestsPerMinute: 30
+  operator:
+    description: "Operator role (write and desktop actions require approval)"
+    rateLimit:
+      requestsPerMinute: 60
+  admin:
+    description: "Administrator role (still bound by hard deny rules)"
+
+rules:
+  - id: deny-destructive-sql
+    match:
+      tools: ["demo__query_sql"]
+      argsRegex:
+        sql: "(?i)\\b(DROP|TRUNCATE|ALTER)\\b|DELETE\\s+FROM\\s+\\w+\\s*(;|$)"
+    action: deny
+    reason: "Destructive SQL or DELETE without WHERE clause is blocked"
+    priority: 100
+
+  - id: approve-write-actions
+    match:
+      roles: ["operator", "admin"]
+      tools:
+        - "demo__delete_record"
+        - "demo__send_email"
+        - "fastcua__fastcua_act"
+        - "fastcua__fastcua_replay"
+        - "fastcua__fastcua_cdp"
+        - "fastcua__fastcua_run"
+    action: approval
+    reason: "Write actions and desktop automation require human approval"
+    priority: 80
+
+  - id: allow-read-tools
+    match:
+      roles: ["analyst", "operator", "admin"]
+      tools:
+        - "demo__read_doc"
+        - "demo__query_sql"
+        - "fastcua__fastcua_observe"
+        - "fastcua__fastcua_locate"
+        - "fastcua__fastcua_skills"
+        - "fastcua__fastcua_probe"
+    action: allow
+    reason: "Read-only inspection and query tools are allowed"
+    priority: 50
+
+webhooks:
+  - id: feishu-ops
+    type: feishu
+    url: "${env:MCP_GATE_WEBHOOK_URL}"
+    events: ["approval.created", "policy.denied"]
+    enabled: false

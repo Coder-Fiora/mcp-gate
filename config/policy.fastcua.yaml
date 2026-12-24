@@ -1,0 +1,62 @@
+version: 1
+defaults:
+  action: deny
+  approvalTimeoutSec: 90
+  rateLimit:
+    requestsPerMinute: 40
+  redact:
+    enabled: true
+    extraPatterns: []
+
+upstreams:
+  - id: fastcua
+    transport: stdio
+    command: fastcua
+    args: ["mcp"]
+    enabled: true
+    timeoutMs: 60000
+    circuitBreaker:
+      failureThreshold: 3
+      cooldownSec: 45
+
+roles:
+  observer:
+    description: "Read-only UI inspection role"
+    rateLimit:
+      requestsPerMinute: 30
+  operator:
+    description: "Desktop automation operator with HITL approval for actions"
+    rateLimit:
+      requestsPerMinute: 40
+
+rules:
+  - id: allow-fastcua-readonly
+    match:
+      roles: ["observer", "operator"]
+      tools:
+        - "fastcua__fastcua_observe"
+        - "fastcua__fastcua_locate"
+        - "fastcua__fastcua_skills"
+        - "fastcua__fastcua_probe"
+    action: allow
+    reason: "Read-only observation and element location are allowed"
+    priority: 80
+
+  - id: approve-fastcua-execution
+    match:
+      roles: ["operator"]
+      tools:
+        - "fastcua__fastcua_act"
+        - "fastcua__fastcua_replay"
+        - "fastcua__fastcua_cdp"
+        - "fastcua__fastcua_run"
+    action: approval
+    reason: "Desktop actions, replay, CDP, and full agent runs require human approval"
+    priority: 90
+
+webhooks:
+  - id: ops-alert
+    type: generic
+    url: "${env:MCP_GATE_WEBHOOK_URL}"
+    events: ["approval.created", "policy.denied"]
+    enabled: false

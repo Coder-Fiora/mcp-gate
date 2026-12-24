@@ -1,0 +1,68 @@
+version: 1
+defaults:
+  action: deny
+  approvalTimeoutSec: 120
+  rateLimit:
+    requestsPerMinute: 60
+  redact:
+    enabled: true
+    extraPatterns: []
+
+upstreams:
+  - id: demo
+    transport: stdio
+    command: node
+    args: ["dist/examples/mock-upstream/server.js"]
+    env:
+      DEMO_DB_TOKEN: "${secret:DEMO_DB_TOKEN}"
+    envAllowlist: []
+    enabled: true
+    required: true
+    timeoutMs: 30000
+    circuitBreaker:
+      failureThreshold: 5
+      cooldownSec: 30
+
+roles:
+  analyst:
+    description: "Read-only analyst role"
+    rateLimit:
+      requestsPerMinute: 30
+  operator:
+    description: "Operator role (write actions require approval)"
+    rateLimit:
+      requestsPerMinute: 60
+  admin:
+    description: "Administrator role (still bound by hard deny rules)"
+
+rules:
+  - id: deny-destructive-sql
+    match:
+      tools: ["demo__query_sql"]
+      argsRegex:
+        sql: "(?i)\\b(DROP|TRUNCATE|ALTER)\\b|DELETE\\s+FROM\\s+\\w+\\s*(;|$)"
+    action: deny
+    reason: "Destructive SQL or DELETE without WHERE clause is blocked"
+    priority: 100
+
+  - id: approve-write-actions
+    match:
+      roles: ["operator", "admin"]
+      tools:
+        - "demo__delete_record"
+        - "demo__send_email"
+    action: approval
+    reason: "Write actions require human approval"
+    priority: 80
+
+  - id: allow-read-tools
+    match:
+      roles: ["analyst", "operator", "admin"]
+      tools:
+        - "demo__read_doc"
+        - "demo__query_sql"
+    action: allow
+    reason: "Read-only inspection and query tools are allowed"
+    priority: 50
+
+webhooks: []

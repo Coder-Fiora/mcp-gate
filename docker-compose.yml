@@ -1,0 +1,16 @@
+services:
+  mcp-gate:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      MCP_GATE_HOST: "0.0.0.0"
+      MCP_GATE_PORT: "8787"
+      MCP_GATE_DB_PATH: "/app/data/mcp-gate.db"
+      MCP_GATE_POLICY_PATH: "/app/config/policy.example.yaml"
+      MCP_GATE_ADMIN_TOKEN: "${MCP_GATE_ADMIN_TOKEN:-dev-admin-token}"
+      DEMO_DB_TOKEN: "${DEMO_DB_TOKEN:-demo-db-secret}"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    restart: unless-stopped

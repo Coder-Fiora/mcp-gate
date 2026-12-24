@@ -1,0 +1,68 @@
+{
+  "name": "mcp-gate",
+  "version": "0.1.1",
+  "description": "Developer-first, self-hosted MCP Security & Governance Gateway with RBAC, HITL approvals, policy dry-run, PII redaction, credential isolation, and audit replay UI.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "mcp-gate": "./dist/server/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts serve",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:examples": "tsc -p tsconfig.examples.json",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build": "npm run build:server && npm run build:examples && npm run build:web",
+    "start": "node dist/server/cli.js serve",
+    "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p web/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.1",
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "hono": "^4.7.8",
+    "yaml": "^2.7.1",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.1.4",
+    "lucide-react": "^0.503.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "author": "Wang Bing",
+  "homepage": "https://github.com/Coder-Fiora/mcp-gate#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Coder-Fiora/mcp-gate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Coder-Fiora/mcp-gate/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security-gateway",
+    "rbac",
+    "hitl",
+    "ai-agent",
+    "audit-log",
+    "pii-redaction",
+    "sqlite",
+    "typescript"
+  ]
+}
