@@ -6,6 +6,8 @@
 
 > **让你的 AI Agent 在获得工具使用能力的同时，依然受到可控、可审批、可追溯的约束。**
 
+![mcp-gate 治理与审批控制台演示](docs/demo.gif)
+
 面向开发者与自托管团队的 **MCP（Model Context Protocol）安全治理与审批网关**，基于 TypeScript + Node 24（内置 `node:sqlite`，零原生编译依赖）构建。`mcp-gate` 位于 MCP 客户端（Claude Desktop、Cursor、自研 Agent）与上游 MCP Server 之间，统一提供 RBAC 权限控制、参数级策略拦截、Policy Playground 与历史策略 Dry Run 影响分析、高危调用人工审批（HITL）、敏感信息脱敏、stdio 凭证隔离、限流熔断与 Trace Schema v1.0 全量审计回放。
 
 ## 架构概览
@@ -80,9 +82,9 @@ docker compose up --build
 | 项目 | 简介 |
 | --- | --- |
 | [fastcua](https://github.com/Coder-Fiora/fastcua) | macOS 桌面自动化引擎（脚本直达 / 技能回放 / 本地定位 / MCP & SDK） |
-| [mcp-gate](https://github.com/Coder-Fiora/mcp-gate) | 自托管 MCP 安全与治理网关（RBAC、人工审批、脱敏、审计回放） |
+| [mcp-gate](https://github.com/Coder-Fiora/mcp-gate) | 自托管 MCP 安全与治理网关（RBAC、人工审批、策略 Dry Run、脱敏、审计回放） |
 | [ppt-template-forge](https://github.com/Coder-Fiora/ppt-template-forge) | 原生 OOXML PPT 母版积木库、JSON 填坑引擎、质检器与 MCP Server |
-| [agent-trace-viewer](https://github.com/Coder-Fiora/agent-trace-viewer) | 零后端纯前端 Agent 轨迹调试器（瀑布图、定位准星、上下文 Diff） |
+| [agent-trace-viewer](https://github.com/Coder-Fiora/agent-trace-viewer) | 零后端纯前端 Agent 轨迹调试器（瀑布图、定位准星、上下文与双 Trace Diff） |
 | [agent-engineering-handbook](https://github.com/Coder-Fiora/agent-engineering-handbook) | 15 章 AI Agent 工程实战手册与 14 个零密钥可运行 Python 示例 |
 
 ## 安全与协议

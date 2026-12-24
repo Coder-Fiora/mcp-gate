@@ -6,6 +6,8 @@
 
 > **Give your AI agents tools. Keep control of what they do.**
 
+![mcp-gate governance demo](docs/demo.gif)
+
 A developer-first, self-hosted **Model Context Protocol (MCP) Security & Governance Gateway** in TypeScript. `mcp-gate` sits between MCP clients (Claude Desktop, Cursor, internal agents) and upstream MCP servers (stdio or HTTP), enforcing RBAC, parameter-level policy rules, human-in-the-loop (HITL) approvals, Policy Playground & historical Dry Run impact analysis, PII/secret redaction, stdio credential isolation, rate limiting, circuit breaking, and Trace Schema v1.0 audit logs.
 
 ## Architecture
@@ -80,9 +82,9 @@ docker compose up --build
 | Project | Description |
 | --- | --- |
 | [fastcua](https://github.com/Coder-Fiora/fastcua) | Model-agnostic tiered macOS Computer Use engine (scripting / skill replay / AX+OCR+VLM / MCP & SDK) |
-| [mcp-gate](https://github.com/Coder-Fiora/mcp-gate) | Self-hosted MCP Security & Governance Gateway (RBAC, HITL approvals, PII redaction, audit replay) |
+| [mcp-gate](https://github.com/Coder-Fiora/mcp-gate) | Self-hosted MCP Security & Governance Gateway (RBAC, HITL approvals, policy dry-run, PII redaction, audit replay) |
 | [ppt-template-forge](https://github.com/Coder-Fiora/ppt-template-forge) | Native OOXML PowerPoint template library, slot-filling engine, auditor & MCP server |
-| [agent-trace-viewer](https://github.com/Coder-Fiora/agent-trace-viewer) | Zero-backend browser debugger for Agent traces, waterfalls, hit-point overlays & diffs |
+| [agent-trace-viewer](https://github.com/Coder-Fiora/agent-trace-viewer) | Zero-backend browser debugger for Agent traces, waterfalls, hit-point overlays & Trace Diff |
 | [agent-engineering-handbook](https://github.com/Coder-Fiora/agent-engineering-handbook) | 15-chapter AI Agent engineering handbook with 14 zero-API-key runnable Python demos |
 
 ## Security & License
